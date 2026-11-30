@@ -294,8 +294,10 @@ class Scope extends EventEmitter {
     }
   }
 
-  filteringPath() {
-    this.transformPathFunction = this.buildFilter.apply(this, arguments as any)
+  filteringPath(regex: RegExp, replacement: string): this
+  filteringPath(filter: (path: string) => string): this
+  filteringPath(...args: any[]) {
+    this.transformPathFunction = this.buildFilter.apply(this, args as any)
     if (!this.transformPathFunction) {
       throw new Error(
         'Invalid arguments: filtering path should be a function or a regular expression',
@@ -304,10 +306,14 @@ class Scope extends EventEmitter {
     return this
   }
 
-  filteringRequestBody() {
+  filteringRequestBody(regex: RegExp, replacement: string): this
+  filteringRequestBody(
+    filter: (body: string, recordedBody: string) => string,
+  ): this
+  filteringRequestBody(...args: any[]) {
     this.transformRequestBodyFunction = this.buildFilter.apply(
       this,
-      arguments as any,
+      args as any,
     )
     if (!this.transformRequestBodyFunction) {
       throw new Error(
