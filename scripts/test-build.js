@@ -1,6 +1,8 @@
 // Smoke test: verify the built dist/ output is importable and functional.
 
 import { strict as assert } from 'node:assert'
+import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import got from 'got'
 import nock from '../dist/index.js'
 
@@ -24,3 +26,23 @@ assert.ok(scope.isDone())
 
 nock.cleanAll()
 console.log('Smoke test passed')
+
+// Check the emitted declarations, including the supported filter overloads.
+execFileSync(
+  process.execPath,
+  [
+    fileURLToPath(import.meta.resolve('typescript/bin/tsc')),
+    '--ignoreConfig',
+    '--noEmit',
+    '--strict',
+    '--module',
+    'nodenext',
+    '--moduleResolution',
+    'nodenext',
+    '--target',
+    'es2024',
+    '--skipLibCheck',
+    fileURLToPath(new URL('../tests/types/filtering.ts', import.meta.url)),
+  ],
+  { stdio: 'inherit' },
+)
